@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steam-clip"
+version = "0.1.0"
+description = "Match Steam banners with OpenAI's CLIP"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "Pillow",
+    "torch",
+    "torchvision",
+]
+
+[project.optional-dependencies]
+clip = ["clip @ git+https://github.com/openai/CLIP.git"]
+faiss = ["faiss-cpu"]
+dev = ["ruff", "nbformat", "nbqa"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

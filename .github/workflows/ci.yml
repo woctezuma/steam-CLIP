@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lint tools
+        run: pip install ruff nbformat nbqa
+      - name: Lint Python modules
+        run: ruff check src/
+      - name: Lint notebooks
+        run: nbqa ruff *.ipynb --nbqa-mutate
+      - name: Validate notebook JSON
+        run: |
+          python -c "
+          import json, glob, nbformat
+          for nb_path in glob.glob('*.ipynb'):
+              nb = nbformat.read(nb_path, as_version=4)
+              nbformat.validate(nb)
+              print(f'{nb_path}: OK')
+          "

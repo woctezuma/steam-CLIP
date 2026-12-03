@@ -1,0 +1,8 @@
+numpy
+Pillow
+torch
+torchvision
+git+https://github.com/openai/CLIP.git
+faiss-cpu
+opencv-python-headless
+gdown
