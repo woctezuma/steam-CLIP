@@ -17,9 +17,10 @@ jobs:
       - name: Install lint tools
         run: pip install ruff nbformat nbqa
       - name: Lint Python modules
-        run: ruff check src/
+        run: ruff check src/ tests/
       - name: Lint notebooks
-        run: nbqa ruff *.ipynb --nbqa-mutate
+        # E402 is expected in notebooks, where imports follow pip install cells
+        run: nbqa ruff *.ipynb --ignore E402
       - name: Validate notebook JSON
         run: |
           python -c "
@@ -29,3 +30,17 @@ jobs:
               nbformat.validate(nb)
               print(f'{nb_path}: OK')
           "
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: |
+          pip install numpy Pillow pytest
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Run tests
+        run: pytest
