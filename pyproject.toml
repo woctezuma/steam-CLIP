@@ -17,12 +17,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-clip = ["clip @ git+https://github.com/openai/CLIP.git"]
 faiss = ["faiss-cpu"]
-dev = ["ruff", "nbformat", "nbqa"]
+dev = ["ruff", "nbformat", "nbqa", "pytest"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100

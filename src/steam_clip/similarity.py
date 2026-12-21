@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 
 
@@ -20,7 +22,11 @@ def compute_clip_features(
     preprocess,
     device: str | None = None,
     batch_size: int = 64,
+    skip_errors: bool = False,
 ) -> np.ndarray:
+    if len(image_paths) == 0:
+        raise ValueError("image_paths must contain at least one image path")
+
     import torch
     from PIL import Image
 
@@ -31,10 +37,26 @@ def compute_clip_features(
     with torch.no_grad():
         for i in range(0, len(image_paths), batch_size):
             batch_paths = image_paths[i : i + batch_size]
-            images = torch.stack([preprocess(Image.open(p).convert("RGB")) for p in batch_paths]).to(device)
-            features = model.encode_image(images)
+            images = []
+            for p in batch_paths:
+                try:
+                    image = preprocess(Image.open(p).convert("RGB"))
+                except Exception as e:
+                    if not skip_errors:
+                        raise
+                    warnings.warn(f"Skipping image {p!r}: {e}", stacklevel=2)
+                else:
+                    images.append(image)
+            if len(images) == 0:
+                continue
+            batch = torch.stack(images).to(device)
+            features = model.encode_image(batch)
             features /= features.norm(dim=-1, keepdim=True)
             all_features.append(features.cpu().numpy())
+
+    if len(all_features) == 0:
+        raise ValueError("None of the images could be loaded")
+
     return np.vstack(all_features)
 
 
